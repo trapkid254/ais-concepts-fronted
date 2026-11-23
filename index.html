@@ -668,8 +668,8 @@ with intention</h1>
                 return '<div class="portfolio-item testimonial-card testimonial-rich">' +
                     '<div class="portfolio-card-inner">' +
                     '<div class="portfolio-front"><div class="portfolio-image">' +
-                    '<img src="' + esc(imgSrc) + '" alt="" onerror="this.src=\'https://via.placeholder.com/600x400?text=Project\'">' +
-                    '<div class="testimonial-owner"><img src="' + esc(avatar) + '" alt=""></div></div></div>' +
+                    '<img src="' + esc(imgSrc) + '" alt="' + esc(p.title || 'Project image') + '" onerror="this.src=\'https://via.placeholder.com/600x400?text=Project\'">' +
+                    '<div class="testimonial-owner"><img src="' + esc(avatar) + '" alt="' + esc(testimonial.name || 'Client avatar') + '"></div></div></div>' +
                     '<div class="portfolio-back">' +
                     '<h3>' + esc(t.projectTitle) + '</h3>' +
                     '<p class="portfolio-category">' + esc(t.category) + '</p>' +

@@ -2413,7 +2413,7 @@ async function loadAdminWorkforceOverview() {
                     ('https://ui-avatars.com/api/?name=' + encodeURIComponent(w.name || 'W') + '&background=20c4b4&color=fff&size=40');
                 var optimizedPhoto = typeof ImageOptimizer !== 'undefined' && ImageOptimizer.optimizeImageUrl ? ImageOptimizer.optimizeImageUrl(photo, 'WORKER') : photo;
                 return '<tr>' +
-                    '<td><img src="' + escapeAttr(optimizedPhoto) + '" alt="" width="36" height="36" loading="lazy" style="width:36px;height:36px;border-radius:50%;object-fit:cover;"></td>' +
+                    '<td><img src="' + escapeAttr(optimizedPhoto) + '" alt="' + escapeAttr(w.name || 'Worker avatar') + '" width="36" height="36" loading="lazy" style="width:36px;height:36px;border-radius:50%;object-fit:cover;"></td>' +
                     '<td>' + escapeHtml(w.name || '') + '</td>' +
                     '<td>' + escapeHtml(w.nationalId || '-') + '</td>' +
                     '<td>' + escapeHtml(w.phone || '-') + '</td>' +
