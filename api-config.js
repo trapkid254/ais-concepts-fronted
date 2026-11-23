@@ -3,16 +3,16 @@
   var p = window.location.port || '';
   
   // Configure production backend URL - change this for different deployments
-  var PRODUCTION_API_URL = 'https://ais-concepts-backend.onrender.com';
+  var PRODUCTION_API_URL = 'https://srv1856699.hstgr.cloud';
   
   // Allow override via window.API_BASE before this script runs
   if (typeof window.API_BASE !== 'undefined' && window.API_BASE) {
     return;
   }
   
-  // Production deployment URLs - use same-origin to avoid CORS
-  if (h === 'aisconcepts.com' || h === 'www.aisconcepts.com') {
-    window.API_BASE = ''; // Use relative URL (same-origin)
+  // Production deployment URLs - use VPS backend
+  if (h === 'aisconcepts.com' || h === 'www.aisconcepts.com' || h === 'srv1856699.hstgr.cloud') {
+    window.API_BASE = ''; // Use same-origin (frontend and backend on same VPS)
     return;
   }
 
@@ -20,7 +20,13 @@
     window.API_BASE = PRODUCTION_API_URL;
     return;
   }
-  
+
+  // VPS direct access
+  if (h === 'srv1856699.hstgr.cloud') {
+    window.API_BASE = ''; // Use same-origin on VPS
+    return;
+  }
+
   // Fallback for Vercel (if still needed)
   if (h === 'ais-concepts-fronted.vercel.app' || h.endsWith('.vercel.app')) {
     window.API_BASE = PRODUCTION_API_URL;
