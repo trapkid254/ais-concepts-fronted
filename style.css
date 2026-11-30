@@ -236,6 +236,7 @@ section {
     }
 
     .navbar.open .nav-links {
+        display: flex !important;
         max-height: calc(100vh - 90px) !important;
         opacity: 1 !important;
         transform: translateY(0) !important;
