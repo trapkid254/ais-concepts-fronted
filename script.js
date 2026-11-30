@@ -524,31 +524,19 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /* ===== MOBILE NAV TOGGLE ===== */
+    console.log('Setting up nav toggle...', { navToggle, navbar });
     if (navToggle && navbar) {
-        navToggle.addEventListener('click', function() {
+        navToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Hamburger clicked, toggling menu');
             navbar.classList.toggle('open');
+            console.log('Navbar classes after toggle:', navbar.className);
         });
+        console.log('Nav toggle click handler attached');
+    } else {
+        console.error('navToggle or navbar not found', { navToggle, navbar });
     }
-
-    /* ===== MOBILE SOCIALS DROPDOWN ===== */
-    (function() {
-        const mobileSocialsToggle = document.getElementById('mobileSocialsToggle');
-        const mobileSocialsDropdown = document.getElementById('mobileSocialsDropdown');
-        
-        if (mobileSocialsToggle && mobileSocialsDropdown) {
-            mobileSocialsToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSocialsDropdown.classList.toggle('open');
-            });
-            
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!mobileSocialsDropdown.contains(e.target)) {
-                    mobileSocialsDropdown.classList.remove('open');
-                }
-            });
-        }
-    })();
 
     /* ===== MOBILE DROPDOWN TOGGLES ===== */
     const hasDropdownItems = document.querySelectorAll('.has-dropdown');
@@ -559,8 +547,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (link && dropdown) {
             link.addEventListener('click', function(e) {
-                // Only handle on desktop view - on mobile, let it navigate normally
-                if (window.innerWidth > 768) {
+                // Only handle on desktop view - on mobile/tablet, let it navigate normally
+                if (window.innerWidth > 1366) {
                     e.preventDefault();
 
                     // Close other dropdowns
@@ -577,9 +565,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Close mobile menu when clicking outside
+    // Close mobile menu when clicking outside (works on mobile and tablets)
     document.addEventListener('click', function(e) {
-        if (window.innerWidth <= 768 && navbar && navbar.classList.contains('open')) {
+        if (window.innerWidth <= 1366 && navbar && navbar.classList.contains('open')) {
             if (!navbar.contains(e.target) && e.target !== navToggle) {
                 navbar.classList.remove('open');
                 // Close all dropdowns
@@ -589,6 +577,26 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
+    /* ===== MOBILE SOCIALS DROPDOWN ===== */
+    (function() {
+        const mobileSocialsToggle = document.getElementById('mobileSocialsToggle');
+        const mobileSocialsDropdown = document.getElementById('mobileSocialsDropdown');
+
+        if (mobileSocialsToggle && mobileSocialsDropdown) {
+            mobileSocialsToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                mobileSocialsDropdown.classList.toggle('open');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!mobileSocialsDropdown.contains(e.target)) {
+                    mobileSocialsDropdown.classList.remove('open');
+                }
+            });
+        }
+    })();
 
     /* ===== MODALS (careers, etc. — login uses dedicated pages) ===== */
     const loginModal = document.getElementById('loginModal');
