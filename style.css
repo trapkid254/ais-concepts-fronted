@@ -146,6 +146,12 @@ section {
     }
 }
 
+@media (max-width: 1366px) {
+    .navbar .nav-dropdown {
+        display: none;
+    }
+}
+
 /* Tablet/iPad/Tablet-Surface: Use hamburger menu (768px - 1366px) */
 @media (min-width: 769px) and (max-width: 1366px) {
     .container {
