@@ -34,7 +34,7 @@
             var idx = indexOffset + i;
             var optimizedSrc = typeof ImageOptimizer !== 'undefined' && ImageOptimizer.optimizeImageUrl ? ImageOptimizer.optimizeImageUrl(src, 'THUMBNAIL') : src;
             h += '<button type="button" class="gallery-thumb" data-gallery-index="' + idx + '" aria-label="View image ' + (i + 1) + '">';
-            h += '<img src="' + escAttrUrl(optimizedSrc) + '" alt="" width="400" height="300" loading="lazy">';
+            h += '<img src="' + escAttrUrl(optimizedSrc) + '" alt="' + escHtml(item.title || 'Project gallery image') + '" width="400" height="300" loading="lazy">';
             h += '<span class="gallery-thumb-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span>';
             h += '</button>';
         });
@@ -118,7 +118,7 @@
             showcaseLightboxImages.push(src);
             var optimizedSrc = typeof ImageOptimizer !== 'undefined' && ImageOptimizer.optimizeImageUrl ? ImageOptimizer.optimizeImageUrl(src, 'THUMBNAIL') : src;
             h += '<button type="button" class="gallery-thumb" data-showcase-lightbox="' + lightboxIndex + '" aria-label="View additional image ' + (index + 1) + '">' +
-                '<img src="' + escAttrUrl(optimizedSrc) + '" alt="" width="400" height="300" loading="lazy">' +
+                '<img src="' + escAttrUrl(optimizedSrc) + '" alt="' + escHtml(item.title || 'Project gallery image') + '" width="400" height="300" loading="lazy">' +
                 '<span class="gallery-thumb-zoom" aria-hidden="true"><i class="fas fa-expand"></i></span></button>';
         });
         return h + '</div></section>';

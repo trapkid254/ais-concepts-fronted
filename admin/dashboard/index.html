@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../../vendor/font-awesome.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../portal-styles.css">
+    <link rel="stylesheet" href="../../admin-premium.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
 </head>
 <body>
@@ -21,7 +22,7 @@
             
             <div class="user-info">
                 <div class="user-avatar">
-                    <img src="" alt="User Avatar">
+                    <img src="" alt="Admin User Avatar">
                 </div>
                 <div class="user-name">Loading...</div>
                 <div class="user-email">Loading...</div>
@@ -693,13 +694,13 @@
                     <p class="section-sub">View where different form submissions are sent</p>
                     <div style="margin-top: 16px;">
                         <div style="margin-bottom: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px;">
-                            <strong>Contact Form:</strong> info@aisconcepts.com, ivan@aisconcepts.com, eugene01@aisconcepts.com
+                            <strong>Contact Form:</strong> info@aisconcepts.com, ivan@aisconcepts.com, eugene@aisconcepts.com, meli@aisconcepts.com
                         </div>
                         <div style="margin-bottom: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px;">
                             <strong>Projects Inquiry:</strong> info@aisconcepts.com, projects@aisconcepts.com
                         </div>
                         <div style="margin-bottom: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px;">
-                            <strong>Services Inquiry:</strong> info@aisconcepts.com, designs@aisconcepts.com
+                            <strong>Services Inquiry:</strong> info@aisconcepts.com, design@aisconcepts.com
                         </div>
                         <div style="margin-bottom: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px;">
                             <strong>Careers Application:</strong> careers@aisconcepts.com
@@ -1570,8 +1571,14 @@
                     <form id="adminCarouselForm">
                         <input type="hidden" id="carouselEditId">
                         <div class="form-group">
-                            <label>Image URL</label>
+                            <label>Image</label>
+                            <input type="file" id="carouselImageFile" accept="image/*">
+                            <p style="font-size: 0.85rem; color: #6b7280; margin-top: 5px;">Or paste image URL below:</p>
                             <input type="text" id="carouselImage" placeholder="https://example.com/image.jpg">
+                            <input type="hidden" id="carouselImageUrl">
+                            <div id="carouselImagePreview" style="margin-top: 10px; display: none;">
+                                <img id="carouselImagePreviewImg" src="" alt="Preview" style="max-width: 100%; max-height: 200px; object-fit: cover;">
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Project Category</label>
@@ -1642,6 +1649,55 @@
                     </form>
                 </div>
             </div>
+
+            <!-- Team Member Modal -->
+            <div class="modal" id="adminTeamMemberModal">
+                <div class="modal-content">
+                    <span class="close-modal" data-close="adminTeamMemberModal">&times;</span>
+                    <h2 id="teamMemberModalTitle">Add Team Member</h2>
+                    <form id="adminTeamMemberForm">
+                        <input type="hidden" id="teamMemberEditId">
+                        <div class="form-group">
+                            <label>Name *</label>
+                            <input type="text" id="teamMemberName" required placeholder="Team member name">
+                        </div>
+                        <div class="form-group">
+                            <label>Role/Position *</label>
+                            <input type="text" id="teamMemberRole" required placeholder="e.g., Lead Architect">
+                        </div>
+                        <div class="form-group">
+                            <label>Bio *</label>
+                            <textarea id="teamMemberBio" rows="3" required placeholder="Brief bio description"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Photo</label>
+                            <input type="file" id="teamMemberPhoto" accept="image/*">
+                            <p style="font-size: 0.85rem; color: #6b7280; margin-top: 5px;">Or paste image URL below:</p>
+                            <input type="text" id="teamMemberPhotoUrlInput" placeholder="https://example.com/image.jpg">
+                            <input type="hidden" id="teamMemberPhotoUrl">
+                            <div id="teamMemberPhotoPreview" style="margin-top: 10px; display: none;">
+                                <img id="teamMemberPhotoPreviewImg" src="" alt="Preview" style="max-width: 200px; max-height: 200px; border-radius: 50%; object-fit: cover;">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Specialties (comma-separated)</label>
+                            <input type="text" id="teamMemberSpecialties" placeholder="e.g., Architecture, Design, Project Management">
+                        </div>
+                        <div class="form-group">
+                            <label>Display Order</label>
+                            <input type="number" id="teamMemberOrder" value="0" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="teamMemberIsActive" checked>
+                                Active
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Team Member</button>
+                    </form>
+                </div>
+            </div>
+
         <!-- Client CRM Section -->
             <section id="admin-clients" class="table-container portal-section" style="display: none;">
                 <div class="table-header">

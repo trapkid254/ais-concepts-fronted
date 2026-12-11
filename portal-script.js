@@ -1065,14 +1065,14 @@ function setupAdminInteractions(currentUser) {
             }
             
             tbody.innerHTML = teamMembers.map(function(member) {
-                var photoHtml = member.photo 
+                var photoHtml = member.photo
                     ? '<img src="' + member.photo + '" alt="' + member.name + '" style="width:50px;height:50px;border-radius:50%;object-fit:cover;">'
                     : '<div style="width:50px;height:50px;border-radius:50%;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#6b7280;">' + member.name.charAt(0) + '</div>';
-                
+
                 var specialtiesHtml = Array.isArray(member.specialties) && member.specialties.length > 0
                     ? member.specialties.map(function(s) { return '<span style="display:inline-block;padding:2px 8px;margin:2px;background:#e5e7eb;border-radius:12px;font-size:0.75rem;">' + s + '</span>'; }).join('')
                     : '<span style="color:#9ca3af;font-size:0.875rem;">No specialties</span>';
-                
+
                 return '<tr>' +
                     '<td>' + photoHtml + '</td>' +
                     '<td>' + member.name + '</td>' +
@@ -1081,8 +1081,8 @@ function setupAdminInteractions(currentUser) {
                     '<td>' + member.order + '</td>' +
                     '<td><span style="padding:4px 12px;border-radius:12px;font-size:0.75rem;background:' + (member.isActive ? '#dcfce7;color:#166534' : '#fee2e2;color:#991b1b') + ';">' + (member.isActive ? 'Active' : 'Inactive') + '</span></td>' +
                     '<td>' +
-                        '<button class="btn btn-sm" onclick="editTeamMember(\'' + member._id + '\')" style="margin-right:4px;"><i class="fas fa-edit"></i></button>' +
-                        '<button class="btn btn-sm btn-danger" onclick="deleteTeamMember(\'' + member._id + '\')"><i class="fas fa-trash"></i></button>' +
+                        '<button class="btn btn-sm" onclick="editTeamMember(\'' + member._id + '\')" style="margin-right:4px;" title="Edit"><i class="fas fa-edit"></i></button>' +
+                        '<button class="btn btn-sm btn-danger" onclick="deleteTeamMember(\'' + member._id + '\')" title="Delete"><i class="fas fa-trash"></i></button>' +
                     '</td>' +
                     '</tr>';
             }).join('');
@@ -1102,42 +1102,33 @@ function setupAdminInteractions(currentUser) {
             if (!response.ok) throw new Error('Failed to load team member');
             return response.json();
         }).then(function(member) {
-            var newName = prompt('Name:', member.name);
-            var newRole = prompt('Role:', member.role);
-            var newBio = prompt('Bio:', member.bio);
-            var newPhoto = prompt('Photo URL (leave empty to keep current):', member.photo || '');
-            var newSpecialties = prompt('Specialties (comma-separated):', Array.isArray(member.specialties) ? member.specialties.join(', ') : '');
-            var newOrder = prompt('Display Order:', member.order);
-            
-            if (newName === null || newRole === null || newBio === null) return;
-            
-            var updateData = {
-                name: newName,
-                role: newRole,
-                bio: newBio,
-                specialties: newSpecialties ? newSpecialties.split(',').map(function(s) { return s.trim(); }) : [],
-                order: newOrder ? parseInt(newOrder) : member.order
-            };
-            
-            if (newPhoto) updateData.photo = newPhoto;
-            
-            return fetch(window.API_BASE + '/api/team/' + teamMemberId, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + authToken
-                },
-                body: JSON.stringify(updateData)
-            });
-        }).then(function(response) {
-            if (!response.ok) throw new Error('Failed to update team member');
-            return response.json();
-        }).then(function() {
-            renderAdminTeamTable();
-            alert('Team member updated successfully!');
+            // Populate modal for editing
+            document.getElementById('teamMemberModalTitle').textContent = 'Edit Team Member';
+            document.getElementById('teamMemberEditId').value = member._id;
+            document.getElementById('teamMemberName').value = member.name || '';
+            document.getElementById('teamMemberRole').value = member.role || '';
+            document.getElementById('teamMemberBio').value = member.bio || '';
+            document.getElementById('teamMemberPhotoUrl').value = member.photo || '';
+            document.getElementById('teamMemberPhotoUrlInput').value = member.photo || '';
+            document.getElementById('teamMemberSpecialties').value = Array.isArray(member.specialties) ? member.specialties.join(', ') : '';
+            document.getElementById('teamMemberOrder').value = member.order || 0;
+            document.getElementById('teamMemberIsActive').checked = member.isActive !== false;
+
+            // Show photo preview if exists
+            var photoPreview = document.getElementById('teamMemberPhotoPreview');
+            var photoPreviewImg = document.getElementById('teamMemberPhotoPreviewImg');
+            if (member.photo) {
+                photoPreviewImg.src = member.photo;
+                photoPreview.style.display = 'block';
+            } else {
+                photoPreview.style.display = 'none';
+            }
+
+            // Open modal
+            document.getElementById('adminTeamMemberModal').classList.add('open');
         }).catch(function(error) {
-            console.error('Error updating team member:', error);
-            alert('Failed to update team member: ' + error.message);
+            console.error('Error loading team member:', error);
+            alert('Failed to load team member: ' + error.message);
         });
     };
 
@@ -1165,44 +1156,168 @@ function setupAdminInteractions(currentUser) {
     var adminAddTeamMemberBtn = document.getElementById('adminAddTeamMemberBtn');
     if (adminAddTeamMemberBtn) {
         adminAddTeamMemberBtn.addEventListener('click', function() {
+            // Reset form for adding new team member
+            document.getElementById('teamMemberModalTitle').textContent = 'Add Team Member';
+            document.getElementById('teamMemberEditId').value = '';
+            document.getElementById('teamMemberName').value = '';
+            document.getElementById('teamMemberRole').value = '';
+            document.getElementById('teamMemberBio').value = '';
+            document.getElementById('teamMemberPhoto').value = '';
+            document.getElementById('teamMemberPhotoUrl').value = '';
+            document.getElementById('teamMemberPhotoUrlInput').value = '';
+            document.getElementById('teamMemberSpecialties').value = '';
+            document.getElementById('teamMemberOrder').value = '0';
+            document.getElementById('teamMemberIsActive').checked = true;
+            document.getElementById('teamMemberPhotoPreview').style.display = 'none';
+
+            // Open modal
+            document.getElementById('adminTeamMemberModal').classList.add('open');
+        });
+    }
+
+    // Team Member Modal close handlers
+    document.querySelectorAll('[data-close="adminTeamMemberModal"]').forEach(function(el) {
+        el.addEventListener('click', function() {
+            document.getElementById('adminTeamMemberModal').classList.remove('open');
+        });
+    });
+
+    var teamMemberModal = document.getElementById('adminTeamMemberModal');
+    if (teamMemberModal) {
+        teamMemberModal.addEventListener('click', function(e) {
+            if (e.target === teamMemberModal) {
+                teamMemberModal.classList.remove('open');
+            }
+        });
+    }
+
+    // Team Member photo preview
+    var teamMemberPhotoInput = document.getElementById('teamMemberPhoto');
+    var teamMemberPhotoUrlInput = document.getElementById('teamMemberPhotoUrlInput');
+    if (teamMemberPhotoInput) {
+        teamMemberPhotoInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('teamMemberPhotoPreviewImg').src = e.target.result;
+                    document.getElementById('teamMemberPhotoPreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Team Member photo URL preview
+    if (teamMemberPhotoUrlInput) {
+        teamMemberPhotoUrlInput.addEventListener('input', function(e) {
+            var url = e.target.value.trim();
+            if (url) {
+                document.getElementById('teamMemberPhotoPreviewImg').src = url;
+                document.getElementById('teamMemberPhotoPreview').style.display = 'block';
+            } else {
+                document.getElementById('teamMemberPhotoPreview').style.display = 'none';
+            }
+        });
+    }
+
+    // Team Member form submission
+    var teamMemberForm = document.getElementById('adminTeamMemberForm');
+    if (teamMemberForm) {
+        teamMemberForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
             var authToken = sessionStorage.getItem('authToken');
-            
-            var name = prompt('Team Member Name:');
-            var role = prompt('Role/Position:');
-            var bio = prompt('Bio:');
-            var photo = prompt('Photo URL (optional):');
-            var specialties = prompt('Specialties (comma-separated, optional):');
-            
+            var editId = document.getElementById('teamMemberEditId').value;
+            var name = document.getElementById('teamMemberName').value;
+            var role = document.getElementById('teamMemberRole').value;
+            var bio = document.getElementById('teamMemberBio').value;
+            var specialties = document.getElementById('teamMemberSpecialties').value;
+            var order = parseInt(document.getElementById('teamMemberOrder').value) || 0;
+            var isActive = document.getElementById('teamMemberIsActive').checked;
+            var photoFile = document.getElementById('teamMemberPhoto').files[0];
+            var photoUrlInput = document.getElementById('teamMemberPhotoUrlInput').value.trim();
+            var existingPhotoUrl = document.getElementById('teamMemberPhotoUrl').value;
+
             if (!name || !role || !bio) {
                 alert('Name, role, and bio are required.');
                 return;
             }
-            
+
             var teamMemberData = {
                 name: name,
                 role: role,
                 bio: bio,
-                photo: photo || '',
-                specialties: specialties ? specialties.split(',').map(function(s) { return s.trim(); }) : []
+                specialties: specialties ? specialties.split(',').map(function(s) { return s.trim(); }) : [],
+                order: order,
+                isActive: isActive
             };
-            
-            fetch(window.API_BASE + '/api/team', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + authToken
-                },
-                body: JSON.stringify(teamMemberData)
-            }).then(function(response) {
-                if (!response.ok) throw new Error('Failed to create team member');
-                return response.json();
-            }).then(function() {
+
+            try {
+                // Priority: URL input > file upload > existing photo
+                if (photoUrlInput) {
+                    // Use URL input directly
+                    teamMemberData.photo = photoUrlInput;
+                } else if (photoFile) {
+                    // Upload photo if a new file is selected
+                    var formData = new FormData();
+                    formData.append('image', photoFile);
+
+                    var uploadResponse = await fetch(window.API_BASE + '/api/upload-image', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + authToken
+                        },
+                        body: formData
+                    });
+
+                    if (!uploadResponse.ok) {
+                        var uploadError = await uploadResponse.json();
+                        var errorMsg = uploadError.error || 'Failed to upload image';
+                        var errorDetails = uploadError.details ? '\n\nDetails: ' + uploadError.details : '';
+                        var suggestion = '\n\nTip: You can paste an image URL directly in the "Photo URL" field below the file upload instead.';
+                        throw new Error(errorMsg + errorDetails + suggestion);
+                    }
+
+                    var uploadResult = await uploadResponse.json();
+                    teamMemberData.photo = uploadResult.url;
+                } else if (existingPhotoUrl) {
+                    // Keep existing photo if no new file uploaded
+                    teamMemberData.photo = existingPhotoUrl;
+                }
+
+                var url, method;
+                if (editId) {
+                    url = window.API_BASE + '/api/team/' + editId;
+                    method = 'PUT';
+                } else {
+                    url = window.API_BASE + '/api/team';
+                    method = 'POST';
+                }
+
+                var response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + authToken
+                    },
+                    body: JSON.stringify(teamMemberData)
+                });
+
+                if (!response.ok) {
+                    var error = await response.json();
+                    throw new Error(error.error || 'Failed to save team member');
+                }
+
                 renderAdminTeamTable();
-                alert('Team member added successfully!');
-            }).catch(function(error) {
-                console.error('Error creating team member:', error);
-                alert('Failed to create team member: ' + error.message);
-            });
+                document.getElementById('adminTeamMemberModal').classList.remove('open');
+                teamMemberForm.reset();
+                document.getElementById('teamMemberPhotoPreview').style.display = 'none';
+                alert(editId ? 'Team member updated successfully!' : 'Team member added successfully!');
+            } catch (error) {
+                console.error('Error saving team member:', error);
+                alert('Failed to save team member: ' + error.message);
+            }
         });
     }
 
@@ -2298,7 +2413,7 @@ async function loadAdminWorkforceOverview() {
                     ('https://ui-avatars.com/api/?name=' + encodeURIComponent(w.name || 'W') + '&background=20c4b4&color=fff&size=40');
                 var optimizedPhoto = typeof ImageOptimizer !== 'undefined' && ImageOptimizer.optimizeImageUrl ? ImageOptimizer.optimizeImageUrl(photo, 'WORKER') : photo;
                 return '<tr>' +
-                    '<td><img src="' + escapeAttr(optimizedPhoto) + '" alt="" width="36" height="36" loading="lazy" style="width:36px;height:36px;border-radius:50%;object-fit:cover;"></td>' +
+                    '<td><img src="' + escapeAttr(optimizedPhoto) + '" alt="' + escapeAttr(w.name || 'Worker avatar') + '" width="36" height="36" loading="lazy" style="width:36px;height:36px;border-radius:50%;object-fit:cover;"></td>' +
                     '<td>' + escapeHtml(w.name || '') + '</td>' +
                     '<td>' + escapeHtml(w.nationalId || '-') + '</td>' +
                     '<td>' + escapeHtml(w.phone || '-') + '</td>' +
@@ -4348,6 +4463,7 @@ window.editCarouselItem = function(id) {
             var modalTitle = carouselModal.querySelector('h2');
 
             if (document.getElementById('carouselImage')) document.getElementById('carouselImage').value = item.image || '';
+            if (document.getElementById('carouselImageUrl')) document.getElementById('carouselImageUrl').value = item.image || '';
             if (document.getElementById('carouselCategory')) document.getElementById('carouselCategory').value = item.category || '';
             if (document.getElementById('carouselTitle')) document.getElementById('carouselTitle').value = item.title || '';
             if (document.getElementById('carouselDescription')) document.getElementById('carouselDescription').value = item.description || '';
@@ -4356,6 +4472,16 @@ window.editCarouselItem = function(id) {
             if (document.getElementById('carouselIsActive')) document.getElementById('carouselIsActive').checked = item.isActive;
             if (editIdField) editIdField.value = String(item._id);
             if (modalTitle) modalTitle.textContent = 'Edit Carousel Image';
+
+            // Show image preview if exists
+            var photoPreview = document.getElementById('carouselImagePreview');
+            var photoPreviewImg = document.getElementById('carouselImagePreviewImg');
+            if (item.image) {
+                photoPreviewImg.src = item.image;
+                photoPreview.style.display = 'block';
+            } else {
+                photoPreview.style.display = 'none';
+            }
 
             if (carouselModal) carouselModal.classList.add('open');
         });
@@ -4836,6 +4962,7 @@ async function loadAdminDashboard() {
         apps = getStored('careerApplications', []); 
     }
     careersBody.innerHTML = apps.length ? apps.map(function (a) {
+        var id = escapeAttr(String(a.id || a._id || ''));
         return '<tr>' +
             '<td>' + escapeHtml(a.name || '') + '</td>' +
             '<td>' + escapeHtml(a.email || '') + '</td>' +
@@ -4843,8 +4970,9 @@ async function loadAdminDashboard() {
             '<td>' + escapeHtml(a.campus || '-') + '</td>' +
             '<td>' + escapeHtml(a.yearOfStudy || '-') + '</td>' +
             '<td>' + (a.date ? new Date(a.date).toLocaleDateString() : '') + '</td>' +
+            '<td class="career-actions"><button type="button" class="btn btn-sm btn-secondary" data-career-action="view" data-id="' + id + '"><i class="fas fa-eye"></i> View</button> <button type="button" class="btn btn-sm btn-danger" data-career-action="delete" data-id="' + id + '"><i class="fas fa-trash"></i> Delete</button></td>' +
             '</tr>';
-    }).join('') : '<tr><td colspan="6">No applications yet.</td></tr>';
+    }).join('') : '<tr><td colspan="7">No applications yet.</td></tr>';
 
     var totalUsersEl = document.getElementById('totalUsers');
     // Filter to show only admin, employees, and foreman (exclude clients)
@@ -5396,14 +5524,48 @@ async function loadAdminDashboard() {
     var carouselForm = document.getElementById('adminCarouselForm');
     if (addCarouselBtn && carouselModal) addCarouselBtn.addEventListener('click', function () {
         if (carouselForm) carouselForm.reset();
+        document.getElementById('carouselImageUrl').value = '';
+        document.getElementById('carouselImagePreview').style.display = 'none';
         carouselModal.classList.add('open');
     });
     document.querySelectorAll('[data-close="adminCarouselModal"]').forEach(function (el) { el.addEventListener('click', function () { if (carouselModal) carouselModal.classList.remove('open'); }); });
     if (carouselModal) carouselModal.addEventListener('click', function (e) { if (e.target === carouselModal) carouselModal.classList.remove('open'); });
+
+    // Carousel image file preview
+    var carouselImageFileInput = document.getElementById('carouselImageFile');
+    if (carouselImageFileInput) {
+        carouselImageFileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('carouselImagePreviewImg').src = e.target.result;
+                    document.getElementById('carouselImagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Carousel image URL preview
+    var carouselImageUrlInput = document.getElementById('carouselImage');
+    if (carouselImageUrlInput) {
+        carouselImageUrlInput.addEventListener('input', function(e) {
+            var url = e.target.value.trim();
+            if (url) {
+                document.getElementById('carouselImagePreviewImg').src = url;
+                document.getElementById('carouselImagePreview').style.display = 'block';
+            } else {
+                document.getElementById('carouselImagePreview').style.display = 'none';
+            }
+        });
+    }
     if (carouselForm) {
-        carouselForm.addEventListener('submit', function (e) {
+        carouselForm.addEventListener('submit', async function (e) {
             e.preventDefault();
-            var image = document.getElementById('carouselImage').value;
+            var imageFile = document.getElementById('carouselImageFile').files[0];
+            var imageUrlInput = document.getElementById('carouselImage').value.trim();
+            var existingImageUrl = document.getElementById('carouselImageUrl').value;
             var category = document.getElementById('carouselCategory').value;
             var title = document.getElementById('carouselTitle').value;
             var description = document.getElementById('carouselDescription').value;
@@ -5416,7 +5578,6 @@ async function loadAdminDashboard() {
             var token = sessionStorage.getItem('authToken');
 
             var data = {
-                image: image,
                 category: category,
                 title: title,
                 description: description,
@@ -5425,29 +5586,62 @@ async function loadAdminDashboard() {
                 isActive: isActive
             };
 
-            var url = editId ? (window.API_BASE || '') + '/api/admin/hero-carousel/' + editId : (window.API_BASE || '') + '/api/admin/hero-carousel';
-            var method = editId ? 'PUT' : 'POST';
+            try {
+                // Priority: URL input > file upload > existing image
+                if (imageUrlInput) {
+                    data.image = imageUrlInput;
+                } else if (imageFile) {
+                    var formData = new FormData();
+                    formData.append('image', imageFile);
 
-            fetch(url, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + token
-                },
-                body: JSON.stringify(data)
-            })
-            .then(function(response) {
+                    var uploadResponse = await fetch(window.API_BASE + '/api/upload-image', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + token
+                        },
+                        body: formData
+                    });
+
+                    if (!uploadResponse.ok) {
+                        var uploadError = await uploadResponse.json();
+                        var errorMsg = uploadError.error || 'Failed to upload image';
+                        var errorDetails = uploadError.details ? '\n\nDetails: ' + uploadError.details : '';
+                        var suggestion = '\n\nTip: You can paste an image URL directly in the "Image URL" field below the file upload instead.';
+                        throw new Error(errorMsg + errorDetails + suggestion);
+                    }
+
+                    var uploadResult = await uploadResponse.json();
+                    data.image = uploadResult.url;
+                } else if (existingImageUrl) {
+                    data.image = existingImageUrl;
+                }
+
+                var url = editId ? (window.API_BASE || '') + '/api/admin/hero-carousel/' + editId : (window.API_BASE || '') + '/api/admin/hero-carousel';
+                var method = editId ? 'PUT' : 'POST';
+
+                var response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+
                 if (response.ok) {
                     carouselForm.reset();
                     if (editIdField) editIdField.value = '';
                     if (modalTitle) modalTitle.textContent = 'Add Carousel Image';
                     carouselModal.classList.remove('open');
+                    document.getElementById('carouselImagePreview').style.display = 'none';
                     renderAdminCarousel();
                 } else {
                     alert('Could not save carousel image.');
                 }
-            })
-            .catch(function() { alert('Could not save carousel image.'); });
+            } catch (error) {
+                console.error('Error saving carousel image:', error);
+                alert('Could not save carousel image: ' + error.message);
+            }
         });
     }
 

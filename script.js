@@ -368,7 +368,12 @@ document.addEventListener('DOMContentLoaded', function() {
     /* ===== SPLASH INTRO: only when landing on home (not when navigating from about/careers/etc) ===== */
     (function() {
         const splash = document.getElementById('splashIntro');
-        if (!splash) return;
+        const splashLogo = document.getElementById('splashLogo');
+        const navbar = document.getElementById('navbar');
+        const navbarLogo = navbar ? navbar.querySelector('.logo-img') : null;
+
+        if (!splash || !splashLogo || !navbarLogo) return;
+
         const path = window.location.pathname;
         const isHome = path === '/' || path === '' || /\/home\/?$/i.test(path) || /\/index\.html$/i.test(path);
         const referrer = document.referrer || '';
@@ -380,29 +385,92 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Show splash and start animation
+        // Check for reduced motion preference
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Show splash
         splash.style.display = 'flex';
-        const bar = document.getElementById('splashLoadingBar');
-        const pctEl = document.getElementById('splashLoadingPct');
-        const duration = 3500;
-        const start = performance.now();
-        function tick(now) {
-            const elapsed = now - start;
-            const pct = Math.min(100, Math.floor((elapsed / duration) * 100));
-            if (pctEl) pctEl.textContent = pct + '%';
-            if (bar) bar.style.width = pct + '%';
-            if (bar) bar.style.marginLeft = (-pct / 2) + '%';
-            if (elapsed < duration) requestAnimationFrame(tick);
-            else {
-                if (pctEl) pctEl.textContent = '100%';
-                if (bar) { bar.style.width = '100%'; bar.style.marginLeft = '-50%'; }
+
+        // Function to get element position
+        function getElementPosition(element) {
+            const rect = element.getBoundingClientRect();
+            return {
+                top: rect.top + window.scrollY,
+                left: rect.left + window.scrollX,
+                width: rect.width,
+                height: rect.height
+            };
+        }
+
+        // Wait for page to be ready (DOM + images)
+        function startTransition() {
+            if (prefersReducedMotion) {
+                // Skip animation for reduced motion
                 splash.classList.add('splash-hide');
                 setTimeout(function() {
                     splash.style.display = 'none';
-                }, 400);
+                }, 300);
+                return;
             }
+
+            // Ensure navbar is visible before calculating position
+            navbar.style.visibility = 'visible';
+            navbar.style.opacity = '1';
+
+            // Get navbar logo position after a small delay to ensure layout is complete
+            setTimeout(function() {
+                const navbarPos = getElementPosition(navbarLogo);
+                const navbarLogoImg = navbarLogo;
+                const navbarLogoHeight = navbarLogoImg.offsetHeight || 60;
+                const navbarLogoWidth = navbarLogoImg.offsetWidth || 200;
+
+                // Calculate destination transform
+                const currentRect = splashLogo.getBoundingClientRect();
+                const splashCenterX = currentRect.left + currentRect.width / 2;
+                const splashCenterY = currentRect.top + currentRect.height / 2;
+                const navbarCenterX = navbarPos.left + navbarPos.width / 2;
+                const navbarCenterY = navbarPos.top + navbarPos.height / 2;
+
+                const deltaX = navbarCenterX - splashCenterX;
+                const deltaY = navbarCenterY - splashCenterY;
+                const scale = navbarLogoHeight / 220; // 220 is initial splash logo height
+
+                // Apply transition to move logo to navbar
+                splashLogo.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scale})`;
+                splashLogo.style.opacity = '1';
+
+                // Fade out splash background AFTER logo reaches navbar (800ms animation duration)
+                setTimeout(function() {
+                    splash.classList.add('splash-hide');
+                }, 800);
+
+                // Hide splash after fade completes
+                setTimeout(function() {
+                    splash.style.display = 'none';
+                    // Show navbar logo
+                    navbarLogo.style.opacity = '1';
+                }, 1100);
+            }, 100);
         }
-        requestAnimationFrame(tick);
+
+        // Wait for window load or timeout to prevent getting stuck
+        let loaded = false;
+        const maxWait = 3000; // 3 seconds max wait
+
+        window.addEventListener('load', function() {
+            if (!loaded) {
+                loaded = true;
+                setTimeout(startTransition, 200); // Small delay for smoother transition
+            }
+        });
+
+        // Fallback timeout in case load event doesn't fire
+        setTimeout(function() {
+            if (!loaded) {
+                loaded = true;
+                startTransition();
+            }
+        }, maxWait);
     })();
 
     /* ===== HERO VIDEO + SOM-style scroll (fixed layer fades & lifts; content slides over) ===== */
@@ -456,31 +524,19 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     /* ===== MOBILE NAV TOGGLE ===== */
+    console.log('Setting up nav toggle...', { navToggle, navbar });
     if (navToggle && navbar) {
-        navToggle.addEventListener('click', function() {
+        navToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Hamburger clicked, toggling menu');
             navbar.classList.toggle('open');
+            console.log('Navbar classes after toggle:', navbar.className);
         });
+        console.log('Nav toggle click handler attached');
+    } else {
+        console.error('navToggle or navbar not found', { navToggle, navbar });
     }
-
-    /* ===== MOBILE SOCIALS DROPDOWN ===== */
-    (function() {
-        const mobileSocialsToggle = document.getElementById('mobileSocialsToggle');
-        const mobileSocialsDropdown = document.getElementById('mobileSocialsDropdown');
-        
-        if (mobileSocialsToggle && mobileSocialsDropdown) {
-            mobileSocialsToggle.addEventListener('click', function(e) {
-                e.stopPropagation();
-                mobileSocialsDropdown.classList.toggle('open');
-            });
-            
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function(e) {
-                if (!mobileSocialsDropdown.contains(e.target)) {
-                    mobileSocialsDropdown.classList.remove('open');
-                }
-            });
-        }
-    })();
 
     /* ===== MOBILE DROPDOWN TOGGLES ===== */
     const hasDropdownItems = document.querySelectorAll('.has-dropdown');
@@ -491,8 +547,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (link && dropdown) {
             link.addEventListener('click', function(e) {
-                // Only handle on desktop view - on mobile, let it navigate normally
-                if (window.innerWidth > 768) {
+                // Only handle on desktop view - on mobile/tablet, let it navigate normally
+                if (window.innerWidth > 1366) {
                     e.preventDefault();
 
                     // Close other dropdowns
@@ -509,9 +565,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Close mobile menu when clicking outside
+    // Close mobile menu when clicking outside (works on mobile and tablets)
     document.addEventListener('click', function(e) {
-        if (window.innerWidth <= 768 && navbar && navbar.classList.contains('open')) {
+        if (window.innerWidth <= 1366 && navbar && navbar.classList.contains('open')) {
             if (!navbar.contains(e.target) && e.target !== navToggle) {
                 navbar.classList.remove('open');
                 // Close all dropdowns
@@ -521,6 +577,26 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
+    /* ===== MOBILE SOCIALS DROPDOWN ===== */
+    (function() {
+        const mobileSocialsToggle = document.getElementById('mobileSocialsToggle');
+        const mobileSocialsDropdown = document.getElementById('mobileSocialsDropdown');
+
+        if (mobileSocialsToggle && mobileSocialsDropdown) {
+            mobileSocialsToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                mobileSocialsDropdown.classList.toggle('open');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!mobileSocialsDropdown.contains(e.target)) {
+                    mobileSocialsDropdown.classList.remove('open');
+                }
+            });
+        }
+    })();
 
     /* ===== MODALS (careers, etc. — login uses dedicated pages) ===== */
     const loginModal = document.getElementById('loginModal');

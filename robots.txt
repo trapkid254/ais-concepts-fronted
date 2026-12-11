@@ -1,4 +1,35 @@
+# AIS Concepts - Robots.txt
+# Last updated: November 23, 2026
+
 User-agent: *
 Allow: /
 
-Sitemap: https://aisconcepts.com/sitemap.xml
+# Sitemap location
+Sitemap: https://www.aisconcepts.com/sitemap.xml
+
+# Disallow admin and authentication pages
+Disallow: /admin/
+Disallow: /admin/login/
+Disallow: /client/login/
+Disallow: /client/register/
+Disallow: /employee/login/
+Disallow: /employee/register/
+Disallow: /foreman/login/
+Disallow: /foreman/register/
+Disallow: /staff/login/
+Disallow: /reset-credentials.html
+Disallow: /test-api.html
+
+# Disallow development files
+Disallow: /api-config.js
+Disallow: /portal-script.js
+Disallow: /script.js
+Disallow: /socket-client.js
+
+# Disallow staff/attendance internal pages
+Disallow: /staff/
+Disallow: /foreman/attendance-marking.html
+Disallow: /foreman/worker-registration.html
+
+# Crawl delay (optional)
+Crawl-delay: 1

@@ -116,13 +116,8 @@
     <!-- End Google Tag Manager (noscript) -->
     <!-- Splash Intro: only when landing on home (not when navigating from other pages) -->
     <div class="splash-intro" id="splashIntro">
-        <div class="splash-logo">
+        <div class="splash-logo" id="splashLogo">
             <img src="images/logo.png" alt="AIS Concepts logo" width="200" height="60">
-        </div>
-        <div class="splash-tagline">Art in Spaces. <br>Innovate . design . sustainable concepts</div>
-        <div class="splash-loading-wrap">
-            <div class="splash-loading-bar" id="splashLoadingBar"></div>
-            <div class="splash-loading-pct" id="splashLoadingPct">0%</div>
         </div>
     </div>
 
@@ -194,7 +189,7 @@
                 </ul>
             </li>
             <li><a href="contact/">Contact Us</a></li>
-            <li><a href="blog/">Blog</a></li>
+            <li><a href="blog/">v/blog</a></li>
             <li><a href="faq/">FAQ</a></li>
             <li class="nav-auth-wrap">
                 <a href="client/login/" id="loginBtn" class="nav-login-link">Client Login</a>
@@ -351,7 +346,6 @@ with intention</h1>
                 </div>
 <!-- Map -->
                 <div class="footer-col">
-                    <h4>Find Us</h4>
                     <div class="footer-map">
                         <iframe 
                             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d40207.47968005734!2d36.96456000855941!3d-1.0968304180171518!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f3fc955678a67%3A0xb42cac64d8e16dea!2sSpur%20Mall!5e0!3m2!1sen!2ske!4v1790405440760!5m2!1sen!2ske" 
@@ -674,8 +668,8 @@ with intention</h1>
                 return '<div class="portfolio-item testimonial-card testimonial-rich">' +
                     '<div class="portfolio-card-inner">' +
                     '<div class="portfolio-front"><div class="portfolio-image">' +
-                    '<img src="' + esc(imgSrc) + '" alt="" onerror="this.src=\'https://via.placeholder.com/600x400?text=Project\'">' +
-                    '<div class="testimonial-owner"><img src="' + esc(avatar) + '" alt=""></div></div></div>' +
+                    '<img src="' + esc(imgSrc) + '" alt="' + esc(p.title || 'Project image') + '" onerror="this.src=\'https://via.placeholder.com/600x400?text=Project\'">' +
+                    '<div class="testimonial-owner"><img src="' + esc(avatar) + '" alt="' + esc(testimonial.name || 'Client avatar') + '"></div></div></div>' +
                     '<div class="portfolio-back">' +
                     '<h3>' + esc(t.projectTitle) + '</h3>' +
                     '<p class="portfolio-category">' + esc(t.category) + '</p>' +

@@ -1,0 +1,70 @@
+# AIS Concepts - LLMs.txt
+# AI/LLM Context File
+# Last updated: November 23, 2026
+
+## Company Overview
+AIS Concepts is a construction and architectural firm specializing in:
+- Architectural design and project management
+- Landscape design
+- Engineering services
+- Interior design
+- Construction project management
+- Client relationship management
+
+## Website Structure
+- **Homepage:** Main landing page with hero carousel and company overview
+- **About Us:** Team members, company history, and values
+- **Services:** Detailed service offerings (Architecture, Engineering, Landscape, Interior Design)
+- **Projects:** Portfolio of completed projects with galleries
+- **Contact:** Contact form and company information
+- **FAQ:** Frequently asked questions
+- **Careers:** Job listings and application portal
+- **Blog:** Industry insights and company news
+
+## Target Audience
+- Residential clients seeking home construction/renovation
+- Commercial clients needing architectural services
+- Government projects and tenders
+- Job seekers in construction and design
+
+## Key Services
+1. **Lead Architecture** - Overall project design and management
+2. **Design/Project Management** - Project coordination and oversight
+3. **Costing** - Budget estimation and financial planning
+4. **Landscape Design** - Outdoor space planning and design
+5. **Engineering** - Structural and civil engineering
+6. **Interior Design** - Interior space planning and aesthetics
+7. **IT/Support** - Technical infrastructure and support
+8. **Socials and Visuals** - Marketing and visual content
+
+## Team Structure
+- **Admin:** System administrators and management
+- **Client:** External clients with approved accounts
+- **Employee:** Staff members with specific roles
+- **Foreman:** Site supervisors and project managers
+
+## Technical Stack
+- **Frontend:** HTML, CSS, Vanilla JavaScript
+- **Backend:** Node.js, Express, MongoDB, Mongoose
+- **Authentication:** JWT with bcrypt password hashing
+- **Deployment:** Hostinger VPS
+- **Image Storage:** Cloudinary (with local fallback)
+
+## Contact Information
+- Website: https://www.aisconcepts.com
+- Email: admin@aisconcepts.com
+- Location: Kenya
+
+## Brand Values
+- Quality craftsmanship
+- Sustainable design practices
+- Client-centered approach
+- Innovation in construction
+- Professional project management
+
+## Content Guidelines
+- Focus on construction and architectural expertise
+- Highlight completed projects with case studies
+- Emphasize sustainable and modern design practices
+- Maintain professional, authoritative tone
+- Use technical terminology appropriately for construction industry
