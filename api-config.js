@@ -12,7 +12,7 @@
   
   // Production deployment URLs - use same-origin to avoid CORS
   if (h === 'aisconcepts.com' || h === 'www.aisconcepts.com') {
-    window.API_BASE = ''; // Use relative URL (same-origin)
+    window.API_BASE = 'https://aisconcepts.com'; // Use full URL
     return;
   }
 
