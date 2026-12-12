@@ -12,7 +12,7 @@
   
   // Production deployment URLs - use VPS backend
   if (h === 'aisconcepts.com' || h === 'www.aisconcepts.com') {
-    window.API_BASE = 'https://aisconcepts.com'; // Use full URL
+    window.API_BASE = ''; // Use same-origin (proxied by nginx)
     return;
   }
 
